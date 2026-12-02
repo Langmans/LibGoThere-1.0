@@ -108,11 +108,11 @@ own, from the AddOns folder.
 The major version is in the name: `LibGoThere-1.0` keeps its API; a change
 that breaks it becomes `LibGoThere-2.0`, a library of its own. Within it, the
 minor version (`MINOR` in `LibGoThere-1.0.lua`) is a whole number that goes up
-by one with every release, and the release tag is that same number (`1`, `2`,
+by one with every new feature, so two addons that embed different copies get the
+one that can do the most; a release's tag is the MINOR it ships (`1`, `2`,
 ...). When several addons embed the library, LibStub keeps the copy with the
-highest minor. CI fails on a release tag that is not MINOR: raise MINOR,
-commit, then tag. Between releases MINOR stays, and every addon embedding the
-library pins the same commit.
+highest minor. CI fails on a release tag that is not MINOR. An addon embedding
+the library pins a commit.
 
 ## Development
 

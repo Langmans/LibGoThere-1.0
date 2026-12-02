@@ -9,7 +9,7 @@
 --   local GoThere = LibStub("LibGoThere-1.0")
 --   GoThere:Navigate("MyAddon", 1436, 0.42, 0.61, "Greater Fleshripper")
 
--- MINOR goes up by one with every release, and the release tag is the same number (README).
+-- MINOR goes up by one with every new feature, and a release's tag is the MINOR it ships (README).
 local MAJOR, MINOR = "LibGoThere-1.0", 1
 
 ---@type LibGoThere?
