@@ -1,7 +1,7 @@
 -- LibGoThere-1.0: sends the player somewhere through the route or waypoint addon they have. The
 -- caller names itself (owner), a map (uiMapID) and a spot on it (x and y from 0 to 1, as C_Map
 -- takes them); the library hands that to the best provider present, best first: Shortest Path
--- Forever (a route, and travel times), TomTom (an arrow, which many other addons follow too), the
+-- Forever or Polestar (a route, and travel times), TomTom (an arrow, which many other addons follow too), the
 -- game's own waypoint (which the rest follow), and a map pin link in chat. Each provider lives in
 -- Providers\ and registers itself; every call into another addon is made in pcall, so a provider
 -- that changes or breaks only falls back to the next.
@@ -10,7 +10,7 @@
 --   GoThere:Navigate("MyAddon", 1436, 0.42, 0.61, "Greater Fleshripper")
 
 -- MINOR goes up by one with every new feature, and a release's tag is the MINOR it ships (README).
-local MAJOR, MINOR = "LibGoThere-1.0", 1
+local MAJOR, MINOR = "LibGoThere-1.0", 2
 
 ---@type LibGoThere?
 local lib = LibStub:NewLibrary(MAJOR, MINOR)

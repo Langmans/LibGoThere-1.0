@@ -77,6 +77,24 @@ MoveFast = nil
 ---@type SPFGlobal?
 ShortestPathForever = nil
 
+---Polestar's Nav API (Nav\Journey.lua there), the same calls as SPF's.
+---@class PolestarNavAPI
+---@field version number
+---@field minor number
+---@field Navigate fun(owner: string, map: number, x: number, y: number, title: string?): boolean
+---@field Cancel fun(owner: string): boolean
+---@field Estimate fun(fromMap: number?, fromX: number?, fromY: number?, toMap: number, toX: number, toY: number): number?, string?
+
+---@class PolestarNav
+---@field API PolestarNavAPI?
+
+---@class PolestarGlobal
+---@field Nav PolestarNav?
+
+---Polestar's global (its addon namespace); nil when it is not loaded.
+---@type PolestarGlobal?
+Polestar = nil
+
 ---@class TomTomAddon
 ---@field AddWaypoint fun(self: TomTomAddon, map: number, x: number, y: number, opts: {title: string?, from: string?}): table
 ---@field RemoveWaypoint fun(self: TomTomAddon, uid: table)

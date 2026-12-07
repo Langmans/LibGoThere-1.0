@@ -13,5 +13,7 @@
   the whole plan.
 - Providers for Waypoint UI (Forever, retail) and Carbonite (every client),
   both before TomTom.
+- Polestar provider (Forever): its route and travel times through
+  Polestar.Nav.API, after Shortest Path Forever. MINOR 2.
 - Where the client can open no map pin link (Classic Era), the last resort
   writes the zone and coordinates as text.

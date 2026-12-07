@@ -1,11 +1,12 @@
 -- A simulated WoW client for the library: the game's map and waypoint API, chat, and the route
--- addons the library hands a target to (Shortest Path Forever, MoveFast, TomTom), each only when a
--- test asks for it. Every value a test may vary is on the client object, and every call a provider
+-- addons the library hands a target to (Shortest Path Forever, Polestar, MoveFast, TomTom, ...),
+-- each only when a test asks for it. Every value a test may vary is on the client object, and every call a provider
 -- receives is recorded in client.calls. NewClient() resets the globals and loads the .toc's files
 -- (LibStub included) into a fresh state, so tests never share it.
 
 ---@class TestClientOptions
 ---@field spf boolean|table? Shortest Path Forever loaded; a table overrides API functions
+---@field polestar boolean|table? Polestar loaded; a table overrides its Nav API functions
 ---@field moveFast boolean|table? MoveFast loaded and initialised; a table overrides parts
 ---@field tomTom boolean|table? TomTom loaded; a table overrides methods
 ---@field waypointUI boolean|table? Waypoint UI loaded; a table overrides its Navigation API
@@ -155,6 +156,33 @@ function NewClient(opts)
         }
         override(opts.spf, api)
         ShortestPathForever = { API = api }
+    end
+
+    -- Polestar: Polestar.Nav.API, version 1.1, the same calls as Shortest Path Forever's; its
+    -- travel times from client.estimates too.
+    Polestar = nil
+    if opts.polestar then
+        present("Polestar")
+        local api = {
+            version = 1,
+            minor = 1,
+            Navigate = function(owner, map, x, y, title)
+                record("polestar.Navigate", owner, map, x, y, title)
+                return true
+            end,
+            Cancel = function(owner)
+                record("polestar.Cancel", owner)
+                return true
+            end,
+            Estimate = function(fromMap, fromX, fromY, toMap, toX, toY)
+                record("polestar.Estimate", fromMap, fromX, fromY, toMap, toX, toY)
+                local seconds = client.estimates[toMap .. ":" .. toX .. ":" .. toY]
+                if seconds then return seconds end
+                return nil, "unknown"
+            end,
+        }
+        override(opts.polestar, api)
+        Polestar = { Nav = { API = api } }
     end
 
     -- MoveFast: the global with Router (nodes filled after login), Map, Tracker and Recorder, as

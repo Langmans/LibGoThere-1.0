@@ -13,6 +13,7 @@ library hands that to the best provider present:
 | Provider | Needs | What the player gets |
 |---|---|---|
 | `spf` | [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever) | a route by foot, flight path, boat and hearthstone; travel times |
+| `polestar` | [Polestar](https://github.com/fitzforge/polestar) (Forever) | Polestar's own route and arrow, through its Nav API; travel times |
 | `movefast` | [Move Fast](https://www.curseforge.com/wow/addons/move-fast-travel-guide-item-finder) | a route with steps and an arrow; travel times, the nearest of many spots in one plan (kept a minute on the same map) |
 | `waypointui` | [Waypoint UI](https://www.curseforge.com/wow/addons/waypoint-ui) (Forever, Retail) | a waypoint shown in the world, routed by Waypoint UI itself when FarstriderLib or Mapzeroth is there |
 | `carbonite` | [Carbonite All in One](https://www.curseforge.com/wow/addons/carbonite-classic) (every client) | a target on Carbonite's map with its arrow |
@@ -125,6 +126,6 @@ recording every call a provider receives.
 ## License
 
 MIT, see [LICENSE](https://github.com/Langmans/LibGoThere-1.0/blob/main/LICENSE).
-Shortest Path Forever (GPL-3), Move Fast, Waypoint UI, Carbonite (GPL-3) and
-TomTom are only called, never copied. Move Fast documents no API; the provider calls what Move Fast's own
+Shortest Path Forever (GPL-3), Polestar (GPL-3), Move Fast, Waypoint UI,
+Carbonite (GPL-3) and TomTom are only called, never copied. Move Fast documents no API; the provider calls what Move Fast's own
 code does, each part checked first.

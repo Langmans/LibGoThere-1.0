@@ -195,6 +195,7 @@ describe("LibGoThere-1.0", function()
                 usable = false,
                 chosen = false,
             },
+            { id = "polestar", addon = "Polestar", installed = false, loaded = false, usable = false, chosen = false },
             { id = "movefast", addon = "MoveFast", installed = false, loaded = false, usable = false, chosen = false },
             {
                 id = "waypointui",
@@ -232,7 +233,7 @@ describe("LibGoThere-1.0", function()
         local again = client:loadAgain()
         assert.are.equal(client.lib, again)
         assert.is_true(again:Cancel("Kennel"), "what the first copy knew stays")
-        assert.are.equal(7, #again:Providers(), "providers are not registered twice")
+        assert.are.equal(8, #again:Providers(), "providers are not registered twice")
     end)
 
     it("takes a provider another addon registers, in its place by order", function()
@@ -247,11 +248,12 @@ describe("LibGoThere-1.0", function()
                 return true
             end,
         })
-        assert.are.same({ "spf", "movefast", "waypointui", "mine" }, {
+        assert.are.same({ "spf", "polestar", "movefast", "waypointui", "mine" }, {
             client.lib:Providers()[1].id,
             client.lib:Providers()[2].id,
             client.lib:Providers()[3].id,
             client.lib:Providers()[4].id,
+            client.lib:Providers()[5].id,
         })
         assert.are.equal("mine", client.lib:Navigate("Kennel", WESTFALL, 0.4, 0.6))
     end)
