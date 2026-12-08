@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+  <title>How LibGoThere picks a provider: an addon calls Navigate with a map and a spot, the library tries the providers best first, skips the ones not installed, falls back past one that errors, and hands the spot to the first that works</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#8a8fa3"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ffd100"/>
+    </marker>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .node { fill: #23262f; stroke: #3a3e4a; stroke-width: 1; }
+      .lib { fill: #2a2614; stroke: #ffd100; stroke-width: 1.5; }
+      .code { fill: #ffffff; font-family: Consolas, Menlo, monospace; font-size: 11.5px; }
+      .codeDim { fill: #8a8fa3; font-family: Consolas, Menlo, monospace; font-size: 11.5px; }
+      .name { fill: #ffd100; font-size: 13px; }
+      .text { fill: #c8c8d0; font-size: 11px; }
+      .flow { stroke: #8a8fa3; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .flowGold { stroke: #ffd100; stroke-width: 2; fill: none; marker-end: url(#arrowGold); }
+      .provider { fill: #1e2028; stroke: #3a3e4a; stroke-width: 1; }
+      .skipped { fill: #17181d; stroke: #2a2c34; stroke-width: 1; stroke-dasharray: 4 3; }
+      .chosen { fill: #1e2a1e; stroke: #40c040; stroke-width: 2; }
+      .error { fill: #2a1a1a; stroke: #c04040; stroke-width: 1; }
+      .id { fill: #ffffff; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+      .idDim { fill: #5a5f70; font-family: Consolas, Menlo, monospace; font-size: 12px; }
+      .state { font-size: 11px; }
+      .ok { fill: #40ff40; }
+      .bad { fill: #ff6060; }
+      .dim { fill: #5a5f70; }
+      .label { fill: #8a8fa3; font-size: 11px; }
+    </style>
+  </defs>
+  <rect width="880" height="430" rx="12" fill="#1b1d26"/>
+
+  <text class="col" x="20" y="36">Your addon names a spot; the best provider the player has takes it</text>
+
+  <!-- The calling addon -->
+  <rect class="node" x="20" y="56" width="250" height="96" rx="6"/>
+  <text class="name" x="34" y="78">Your addon</text>
+  <text class="code" x="34" y="102">GoThere:Navigate(</text>
+  <text class="code" x="46" y="118">"MyAddon", 1436,</text>
+  <text class="code" x="46" y="134">0.42, 0.61, "Westfall")</text>
+
+  <path class="flow" d="M270 104 L318 104"/>
+
+  <!-- The library -->
+  <rect class="lib" x="320" y="56" width="200" height="96" rx="6"/>
+  <text class="name" x="334" y="78">LibGoThere-1.0</text>
+  <text class="text" x="334" y="100">Tries each provider, best first,</text>
+  <text class="text" x="334" y="116">every call in a pcall: one that</text>
+  <text class="text" x="334" y="132">breaks only falls back.</text>
+
+  <!-- The providers in order: a row each; the chosen one gets the spot -->
+  <path class="flow" d="M420 152 L420 176"/>
+
+  <rect class="skipped" x="320" y="178" width="200" height="26" rx="4"/>
+  <text class="idDim" x="332" y="196">spf</text><text class="state dim" x="420" y="196">not installed</text>
+
+  <rect class="error" x="320" y="208" width="200" height="26" rx="4"/>
+  <text class="id" x="332" y="226">polestar</text><text class="state bad" x="420" y="226">error: next</text>
+
+  <rect class="chosen" x="320" y="238" width="200" height="26" rx="4"/>
+  <text class="id" x="332" y="256">movefast</text><text class="state ok" x="420" y="256">takes it</text>
+
+  <rect class="provider" x="320" y="268" width="200" height="22" rx="4"/><text class="idDim" x="332" y="284">waypointui</text>
+  <rect class="provider" x="320" y="294" width="200" height="22" rx="4"/><text class="idDim" x="332" y="310">carbonite</text>
+  <rect class="provider" x="320" y="320" width="200" height="22" rx="4"/><text class="idDim" x="332" y="336">tomtom</text>
+  <rect class="provider" x="320" y="346" width="200" height="22" rx="4"/><text class="idDim" x="332" y="362">waypoint</text>
+  <rect class="provider" x="320" y="372" width="200" height="22" rx="4"/><text class="idDim" x="332" y="388">pinlink</text>
+  <path d="M526 270 L532 270 L532 392 L526 392" fill="none" stroke="#5a5f70" stroke-width="1"/>
+  <text class="label" x="540" y="335">not asked</text>
+
+  <!-- What the player gets, and what Navigate returns -->
+  <path class="flowGold" d="M520 251 L578 251"/>
+  <rect class="node" x="580" y="200" width="280" height="102" rx="6"/>
+  <text class="name" x="594" y="222">Move Fast</text>
+  <text class="text" x="594" y="244">A route with steps and an arrow</text>
+  <text class="text" x="594" y="260">to Westfall 42, 61</text>
+  <text class="codeDim" x="594" y="288">returns "movefast"</text>
+
+  <text class="label" x="20" y="186">Down the list, the providers:</text>
+  <text class="label" x="20" y="206">spf: Shortest Path Forever</text>
+  <text class="label" x="20" y="222">polestar: Polestar</text>
+  <text class="label" x="20" y="238">movefast: Move Fast</text>
+  <text class="label" x="20" y="254">waypointui: Waypoint UI</text>
+  <text class="label" x="20" y="270">carbonite: Carbonite</text>
+  <text class="label" x="20" y="286">tomtom: TomTom</text>
+  <text class="label" x="20" y="302">waypoint: the game's own map pin</text>
+  <text class="label" x="20" y="318">pinlink: a map pin link in chat,</text>
+  <text class="label" x="20" y="334">which needs nothing</text>
+
+  <text class="label" x="620" y="340">Another addon can add a provider</text>
+  <text class="label" x="620" y="356">of its own with RegisterProvider</text>
+  <text class="label" x="620" y="372">and an order.</text>
+</svg>

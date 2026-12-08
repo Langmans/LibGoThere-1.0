@@ -12,6 +12,7 @@ externals:
 ignore:
   - annotations
   - coverage
+  - docs
   - tests
   - libgothere-dev-1.rockspec
   - stylua.toml

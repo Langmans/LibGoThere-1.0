@@ -10,6 +10,8 @@ A library that sends the player somewhere through whichever route or waypoint
 addon they have. The calling addon names itself, a map and a spot on it; the
 library hands that to the best provider present:
 
+![An addon calls Navigate with a map and a spot; LibGoThere tries the providers best first, skips Shortest Path Forever (not installed), falls back past Polestar (an error), and Move Fast takes the spot: a route with steps and an arrow, and Navigate returns "movefast". The providers after it are not asked.](docs/images/providers.svg)
+
 | Provider | Needs | What the player gets |
 |---|---|---|
 | `spf` | [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever) | a route by foot, flight path, boat and hearthstone; travel times |
