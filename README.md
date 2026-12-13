@@ -36,12 +36,16 @@ local GoThere = LibStub("LibGoThere-1.0")
 -- To one spot. Returns the provider's id ("spf", "tomtom", ...), or nil and "invalid".
 GoThere:Navigate("MyAddon", 1436, 0.42, 0.61, "Greater Fleshripper")
 
--- To the nearest of several: by travel time where a provider has it, else the nearest on
--- the player's own map, else the first. Returns the provider's id and the spot's index.
+-- To the nearest of several. Returns the provider's id and the spot's index.
 GoThere:NavigateNearest("MyAddon", {
     { 1436, 0.42, 0.61, "Westfall" },
     { 1429, 0.33, 0.70, "Elwynn Forest" },
 })
+
+-- Only which one that is: its index, and the seconds to it when a provider has travel times. Of
+-- the five nearest in a straight line on the player's continent the one reached first; without
+-- travel times the nearest in that line; with none there, or no position, the first.
+local index, seconds = GoThere:Nearest({ { 1436, 0.42, 0.61 }, { 1429, 0.33, 0.70 } })
 
 -- Takes back MyAddon's own target (not another addon's, not one the player replaced).
 GoThere:Cancel("MyAddon")

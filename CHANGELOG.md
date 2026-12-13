@@ -15,5 +15,8 @@
   both before TomTom.
 - Polestar provider (Forever): its route and travel times through
   Polestar.Nav.API, after Shortest Path Forever. MINOR 2.
+- Nearest: which of several spots is nearest the player, across zone borders. A
+  provider weighs only the five nearest in a straight line. NavigateNearest goes
+  by it. MINOR 3.
 - Where the client can open no map pin link (Classic Era), the last resort
   writes the zone and coordinates as text.

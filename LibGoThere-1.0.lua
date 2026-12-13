@@ -10,7 +10,9 @@
 --   GoThere:Navigate("MyAddon", 1436, 0.42, 0.61, "Greater Fleshripper")
 
 -- MINOR goes up by one with every new feature, and a release's tag is the MINOR it ships (README).
-local MAJOR, MINOR = "LibGoThere-1.0", 2
+local MAJOR, MINOR = "LibGoThere-1.0", 3
+
+local NEAR = 5 -- how many spots a provider weighs at most: working out a route takes a while
 
 ---@type LibGoThere?
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
@@ -202,37 +204,77 @@ function lib:TravelTimeNearest(points)
     return nil
 end
 
----Which of several spots to go to: the one reached first; without travel times, the nearest on
----the player's own map; else the first.
----@param points LibGoTherePoint[]
----@return integer
-local function Nearest(points)
-    local _, index = lib:TravelTimeNearest(points)
-    if index then return index end
-    local here, fromX, fromY = Here()
-    if not here then return 1 end
-    local bestDistance
-    local best = 1
-    for i, point in ipairs(points) do
-        if point[1] == here then
-            local distance = (point[2] - fromX) ^ 2 + (point[3] - fromY) ^ 2
-            if not bestDistance or distance < bestDistance then
-                best, bestDistance = i, distance
-            end
-        end
-    end
-    return best
+---Where a spot on a map lies in the world: its continent, and its place there in yards; nil when
+---the client can't place it.
+---@param map number
+---@param x number
+---@param y number
+---@return number? continent
+---@return number north
+---@return number west
+local function InWorld(map, x, y)
+    local continent, world = C_Map.GetWorldPosFromMapPos(map, CreateVector2D(x, y))
+    if not continent or not world then return nil, 0, 0 end
+    return continent, world.x, world.y
 end
 
----Sends the player to the nearest of several spots ({ uiMapID, x, y, label } each). Returns the
----provider's id and the spot's index, or nil and a reason.
+---The indexes of the NEAR spots nearest the player in a straight line through the world, so across
+---zone borders too, nearest first; empty when none lies on the player's continent.
+---@param points LibGoTherePoint[]
+---@return integer[]
+local function NearestInLine(points)
+    ---@type integer[], number[]
+    local near, distances = {}, {}
+    local map, x, y = Here()
+    if not map then return near end
+    local continent, north, west = InWorld(map, x, y)
+    if not continent then return near end
+    for index, point in ipairs(points) do
+        local there, pointNorth, pointWest = InWorld(point[1], point[2], point[3])
+        if there == continent then
+            local distance = (pointNorth - north) ^ 2 + (pointWest - west) ^ 2
+            local at = 1
+            while distances[at] and distances[at] <= distance do
+                at = at + 1
+            end
+            table.insert(near, at, index)
+            table.insert(distances, at, distance)
+            near[NEAR + 1], distances[NEAR + 1] = nil, nil
+        end
+    end
+    return near
+end
+
+---Which of several spots ({ uiMapID, x, y } each) is nearest the player: of the few nearest in a
+---straight line the one reached first; without travel times, the nearest in that line; else the
+---first.
+---@param points LibGoTherePoint[] at least one
+---@return integer index
+---@return number? seconds to travel there, when a provider knows
+function lib:Nearest(points)
+    local near = NearestInLine(points)
+    local some = points
+    if #near > 0 then
+        ---@type LibGoTherePoint[]
+        some = {}
+        for i, index in ipairs(near) do
+            some[i] = points[index]
+        end
+    end
+    local seconds, first = self:TravelTimeNearest(some)
+    first = first or 1
+    return near[first] or first, seconds
+end
+
+---Sends the player to the nearest of several spots ({ uiMapID, x, y, label } each), as Nearest
+---picks it. Returns the provider's id and the spot's index, or nil and a reason.
 ---@param owner string
 ---@param points LibGoTherePoint[]
 ---@return string? providerID
 ---@return integer|string|nil indexOrReason
 function lib:NavigateNearest(owner, points)
     if type(points) ~= "table" or #points == 0 then return nil, "invalid" end
-    local index = Nearest(points)
+    local index = self:Nearest(points)
     local point = points[index]
     local id, reason = self:Navigate(owner, point[1], point[2], point[3], point[4])
     if not id then return nil, reason end

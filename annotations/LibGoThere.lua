@@ -8,6 +8,7 @@
 ---@field RegisterProvider fun(self: LibGoThere, provider: LibGoThereProvider)
 ---@field Navigate fun(self: LibGoThere, owner: string, map: number, x: number, y: number, label: string?): string?, string?
 ---@field NavigateNearest fun(self: LibGoThere, owner: string, points: LibGoTherePoint[]): string?, integer|string|nil
+---@field Nearest fun(self: LibGoThere, points: LibGoTherePoint[]): integer, number?
 ---@field Cancel fun(self: LibGoThere, owner: string): boolean
 ---@field TravelTime fun(self: LibGoThere, map: number, x: number, y: number): number?, string?
 ---@field ForgetTravelTimes fun(self: LibGoThere)

@@ -175,12 +175,49 @@ describe("LibGoThere-1.0", function()
             assert.are.equal(1, #client.errors)
         end)
 
-        it("without travel times, the nearest point on the player's map, else the first", function()
+        it("without travel times, the nearest point in a straight line, else the first", function()
             local client = NewClient({ tomTom = true })
             assert.are.same({ "tomtom", 2 }, { client.lib:NavigateNearest("Kennel", points) })
             client = NewClient()
             assert.are.same({ "waypoint", 1 }, { client.lib:NavigateNearest("Kennel", { points[1] }) })
             assert.are.same({ nil, "invalid" }, { client.lib:NavigateNearest("Kennel", {}) })
+        end)
+
+        it("measures that line across zone borders, on the player's continent", function()
+            local client = NewClient({ tomTom = true })
+            -- At Elwynn's western edge: Westfall's east is nearer than Elwynn's own far side.
+            client.x = 0.05
+            local spots = { { BARRENS, 0.5, 0.5 }, { 1429, 0.9, 0.5 }, { WESTFALL, 0.9, 0.5 } }
+            assert.are.same({ "tomtom", 3 }, { client.lib:NavigateNearest("Kennel", spots) })
+            client.map = BARRENS
+            assert.are.same({ "tomtom", 1 }, { client.lib:NavigateNearest("Kennel", spots) })
+        end)
+
+        it("takes the first when the player or the spots can't be placed", function()
+            local client = NewClient({ tomTom = true })
+            assert.are.same({ "tomtom", 1 }, { client.lib:NavigateNearest("Kennel", { { BARRENS, 0.5, 0.5 } }) })
+            assert.are.equal(1, (client.lib:Nearest({ { UNKNOWN_MAP, 0.5, 0.5 }, { BARRENS, 0.5, 0.5 } })))
+            client.x = nil
+            assert.are.same({ "tomtom", 1 }, { client.lib:NavigateNearest("Kennel", points) })
+        end)
+
+        it("asks a route addon only about the five nearest in a straight line", function()
+            local client = NewClient({ spf = true })
+            local spots = { { BARRENS, 0.5, 0.5 }, { 1429, 0.9, 0.5 } }
+            for i = 1, 5 do
+                spots[#spots + 1] = { 1429, 0.8 - i / 20, 0.5 }
+            end
+            client.estimates["1429:0.9:0.5"] = 5
+            client.estimates["1429:" .. spots[4][2] .. ":0.5"] = 30
+            client.estimates["1429:" .. spots[5][2] .. ":0.5"] = 40
+            assert.are.same({ 4, 30 }, { client.lib:Nearest(spots) })
+            assert.are.equal(5, #client:called("spf.Estimate"))
+        end)
+
+        it("asks it about every spot when none is on the player's continent", function()
+            local client = NewClient({ spf = true })
+            client.estimates[BARRENS .. ":0.9:0.5"] = 600
+            assert.are.same({ 2, 600 }, { client.lib:Nearest({ { BARRENS, 0.5, 0.5 }, { BARRENS, 0.9, 0.5 } }) })
         end)
     end)
 

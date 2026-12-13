@@ -58,6 +58,9 @@ function NewClient(opts)
     -- The map: the player's position, map names, the game's own waypoint.
     local MAP_NAMES = { [1429] = "Elwynn Forest", [1436] = "Westfall", [1413] = "The Barrens" }
     client.userWaypoint = nil
+    function CreateVector2D(x, y)
+        return { x = x, y = y }
+    end
     C_Map = {
         GetBestMapForUnit = function(unit)
             return unit == "player" and client.map or nil
@@ -69,6 +72,13 @@ function NewClient(opts)
                     return client.x, client.y
                 end,
             }
+        end,
+        -- Each map 1000 yards square, Westfall west of Elwynn, the Barrens on another continent. The
+        -- world's x goes north and its y west; a map's x goes east and its y south.
+        GetWorldPosFromMapPos = function(map, position)
+            local west = ({ [1429] = 0, [1436] = 1000, [1413] = 0 })[map]
+            if not west then return nil end
+            return map == 1413 and 1 or 0, CreateVector2D(-position.y * 1000, west - position.x * 1000)
         end,
         GetMapInfo = function(map)
             return MAP_NAMES[map] and { mapID = map, name = MAP_NAMES[map] } or nil
