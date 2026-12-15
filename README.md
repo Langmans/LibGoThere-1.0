@@ -8,7 +8,12 @@
 
 A library that sends the player somewhere through whichever route or waypoint
 addon they have. The calling addon names itself, a map and a spot on it; the
-library hands that to the best provider present:
+library hands that to the best provider present.
+
+> [!NOTE]
+> **Inspiration:** several of my addons wanted to send the player somewhere, each with its own
+> list of waypoint addons to try. Now they share one.
+
 
 ![An addon calls Navigate with a map and a spot; LibGoThere tries the providers best first, skips Shortest Path Forever (not installed), falls back past Polestar (an error), and Move Fast takes the spot: a route with steps and an arrow, and Navigate returns "movefast". The providers after it are not asked.](docs/images/providers.svg)
 
