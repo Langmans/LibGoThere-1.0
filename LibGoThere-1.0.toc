@@ -1,6 +1,7 @@
 ## Interface: 16001, 11509, 20506, 38002, 50504, 120007
 ## Title: LibGoThere-1.0
 ## Notes: Sends the player somewhere through the route or waypoint addon they have.
+## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## Author: Langmans
 ## Version: @project-version@
 ## OptionalDeps: ShortestPathForever, Polestar, MoveFast, WaypointUI, Carbonite, TomTom
