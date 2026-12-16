@@ -4,6 +4,7 @@
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
 ## Author: Langmans
 ## Version: @project-version@
+## Category: Library
 ## OptionalDeps: ShortestPathForever, Polestar, MoveFast, WaypointUI, Carbonite, TomTom
 ## X-License: MIT
 
