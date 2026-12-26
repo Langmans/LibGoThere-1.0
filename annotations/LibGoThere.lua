@@ -78,6 +78,16 @@ MoveFast = nil
 ---@type SPFGlobal?
 ShortestPathForever = nil
 
+---PathLab's API (Way.lua there).
+---@class PathlabPublicAPI
+---@field version number
+---@field SetGoal fun(uiMap: number, x: number, y: number, title: string?, options: {owner: string?}?): boolean, number?
+---@field ClearGoal fun(id: number): boolean
+
+---PathLab's global; nil when it is not loaded.
+---@type PathlabPublicAPI?
+PathlabAPI = nil
+
 ---Polestar's Nav API (Nav\Journey.lua there), the same calls as SPF's.
 ---@class PolestarNavAPI
 ---@field version number

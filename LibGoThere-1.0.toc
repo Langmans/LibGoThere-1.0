@@ -5,7 +5,7 @@
 ## Author: Langmans
 ## Version: @project-version@
 ## Category: Library
-## OptionalDeps: ShortestPathForever, Polestar, MoveFast, WaypointUI, Carbonite, TomTom
+## OptionalDeps: ShortestPathForever, Pathlab, Polestar, MoveFast, WaypointUI, Carbonite, TomTom
 ## X-License: MIT
 
 Libs\LibStub\LibStub.lua

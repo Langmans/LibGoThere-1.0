@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
   <title>How LibGoThere picks a provider: an addon calls Navigate with a map and a spot, the library tries the providers best first, skips the ones not installed, falls back past one that errors, and hands the spot to the first that works</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -30,7 +30,7 @@
       .label { fill: #8a8fa3; font-size: 11px; }
     </style>
   </defs>
-  <rect width="880" height="430" rx="12" fill="#1b1d26"/>
+  <rect width="880" height="460" rx="12" fill="#1b1d26"/>
 
   <text class="col" x="20" y="36">Your addon names a spot; the best provider the player has takes it</text>
 
@@ -56,6 +56,10 @@
   <rect class="skipped" x="320" y="178" width="200" height="26" rx="4"/>
   <text class="idDim" x="332" y="196">spf</text><text class="state dim" x="420" y="196">not installed</text>
 
+  <rect class="skipped" x="320" y="208" width="200" height="26" rx="4"/>
+  <text class="idDim" x="332" y="226">pathlab</text><text class="state dim" x="420" y="226">not installed</text>
+
+  <g transform="translate(0 30)">
   <rect class="error" x="320" y="208" width="200" height="26" rx="4"/>
   <text class="id" x="332" y="226">polestar</text><text class="state bad" x="420" y="226">error: next</text>
 
@@ -78,18 +82,20 @@
   <text class="text" x="594" y="260">to Westfall 42, 61</text>
   <text class="codeDim" x="594" y="288">returns "movefast"</text>
 
-  <text class="label" x="20" y="186">Down the list, the providers:</text>
-  <text class="label" x="20" y="206">spf: Shortest Path Forever</text>
-  <text class="label" x="20" y="222">polestar: Polestar</text>
-  <text class="label" x="20" y="238">movefast: Move Fast</text>
-  <text class="label" x="20" y="254">waypointui: Waypoint UI</text>
-  <text class="label" x="20" y="270">carbonite: Carbonite</text>
-  <text class="label" x="20" y="286">tomtom: TomTom</text>
-  <text class="label" x="20" y="302">waypoint: the game's own map pin</text>
-  <text class="label" x="20" y="318">pinlink: a map pin link in chat,</text>
-  <text class="label" x="20" y="334">which needs nothing</text>
-
   <text class="label" x="620" y="340">Another addon can add a provider</text>
   <text class="label" x="620" y="356">of its own with RegisterProvider</text>
   <text class="label" x="620" y="372">and an order.</text>
+  </g>
+
+  <text class="label" x="20" y="186">Down the list, the providers:</text>
+  <text class="label" x="20" y="206">spf: Shortest Path Forever</text>
+  <text class="label" x="20" y="222">pathlab: PathLab</text>
+  <text class="label" x="20" y="238">polestar: Polestar</text>
+  <text class="label" x="20" y="254">movefast: Move Fast</text>
+  <text class="label" x="20" y="270">waypointui: Waypoint UI</text>
+  <text class="label" x="20" y="286">carbonite: Carbonite</text>
+  <text class="label" x="20" y="302">tomtom: TomTom</text>
+  <text class="label" x="20" y="318">waypoint: the game's own map pin</text>
+  <text class="label" x="20" y="334">pinlink: a map pin link in chat,</text>
+  <text class="label" x="20" y="350">which needs nothing</text>
 </svg>

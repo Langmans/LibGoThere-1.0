@@ -15,11 +15,12 @@ library hands that to the best provider present.
 > list of waypoint addons to try. Now they share one.
 
 
-![An addon calls Navigate with a map and a spot; LibGoThere tries the providers best first, skips Shortest Path Forever (not installed), falls back past Polestar (an error), and Move Fast takes the spot: a route with steps and an arrow, and Navigate returns "movefast". The providers after it are not asked.](docs/images/providers.svg)
+![An addon calls Navigate with a map and a spot; LibGoThere tries the providers best first, skips Shortest Path Forever and PathLab (not installed), falls back past Polestar (an error), and Move Fast takes the spot: a route with steps and an arrow, and Navigate returns "movefast". The providers after it are not asked.](docs/images/providers.svg)
 
 | Provider | Needs | What the player gets |
 |---|---|---|
 | `spf` | [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever) | a route by foot, flight path, boat and hearthstone; travel times |
+| `pathlab` | [PathLab](https://www.curseforge.com/wow/addons/pathlab) (Forever) | a route over PathLab's 3D model of the world, by foot, flight path, boat and lift, with its arrow; no travel times beforehand |
 | `polestar` | [Polestar](https://github.com/fitzforge/polestar) (Forever) | Polestar's own route and arrow, through its Nav API; travel times |
 | `movefast` | [Move Fast](https://www.curseforge.com/wow/addons/move-fast-travel-guide-item-finder) | a route with steps and an arrow; travel times, the nearest of many spots in one plan (kept a minute on the same map) |
 | `waypointui` | [Waypoint UI](https://www.curseforge.com/wow/addons/waypoint-ui) (Forever, Retail) | a waypoint shown in the world, routed by Waypoint UI itself when FarstriderLib or Mapzeroth is there |
@@ -137,6 +138,6 @@ recording every call a provider receives.
 ## License
 
 MIT, see [LICENSE](https://github.com/Langmans/LibGoThere-1.0/blob/main/LICENSE).
-Shortest Path Forever (GPL-3), Polestar (GPL-3), Move Fast, Waypoint UI,
+Shortest Path Forever (GPL-3), PathLab (all rights reserved), Polestar (GPL-3), Move Fast, Waypoint UI,
 Carbonite (GPL-3) and TomTom are only called, never copied. Move Fast documents no API; the provider calls what Move Fast's own
 code does, each part checked first.

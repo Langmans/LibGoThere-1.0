@@ -6,7 +6,8 @@
 
 ---@class TestClientOptions
 ---@field spf boolean|table? Shortest Path Forever loaded; a table overrides API functions
----@field polestar boolean|table? Polestar loaded; a table overrides its Nav API functions
+---@field pathlab boolean|table? PathLab loaded; a table overrides PathlabAPI's fields
+---@field polestar boolean|table?Polestar loaded; a table overrides its Nav API functions
 ---@field moveFast boolean|table? MoveFast loaded and initialised; a table overrides parts
 ---@field tomTom boolean|table? TomTom loaded; a table overrides methods
 ---@field waypointUI boolean|table? Waypoint UI loaded; a table overrides its Navigation API
@@ -166,6 +167,32 @@ function NewClient(opts)
         }
         override(opts.spf, api)
         ShortestPathForever = { API = api }
+    end
+
+    -- PathLab: PathlabAPI, version 3. It has one goal at a time, client.pathlabGoal, with a new id
+    -- each; ClearGoal clears it only by its own id. No goal on a map it has no data for (9999).
+    PathlabAPI = nil
+    client.pathlabGoal = nil
+    if opts.pathlab then
+        present("Pathlab")
+        local lastID = 0
+        PathlabAPI = {
+            version = 3,
+            SetGoal = function(map, x, y, title, options)
+                record("pathlab.SetGoal", map, x, y, title, options)
+                if map == 9999 then return false end
+                lastID = lastID + 1
+                client.pathlabGoal = lastID
+                return true, lastID
+            end,
+            ClearGoal = function(id)
+                record("pathlab.ClearGoal", id)
+                if client.pathlabGoal ~= id then return false end
+                client.pathlabGoal = nil
+                return true
+            end,
+        }
+        override(opts.pathlab, PathlabAPI)
     end
 
     -- Polestar: Polestar.Nav.API, version 1.1, the same calls as Shortest Path Forever's; its
