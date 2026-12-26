@@ -10,7 +10,7 @@
 --   GoThere:Navigate("MyAddon", 1436, 0.42, 0.61, "Greater Fleshripper")
 
 -- MINOR goes up by one with every new feature, and a release's tag is the MINOR it ships (README).
-local MAJOR, MINOR = "LibGoThere-1.0", 4
+local MAJOR, MINOR = "LibGoThere-1.0", 5
 
 local NEAR = 5 -- how many spots a provider weighs at most: working out a route takes a while
 
@@ -18,10 +18,15 @@ local NEAR = 5 -- how many spots a provider weighs at most: working out a route 
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
--- Kept when a newer copy loads over an older one: the providers, best first, and per owner the
--- target it has out (which provider took it, and that provider's handle for it).
+-- Kept when a newer copy loads over an older one: the providers, best first; per owner the target it
+-- has out (which provider took it, and that provider's handle for it), and the function that says
+-- which provider the player chose there.
 lib.providers = lib.providers or {}
 lib.owned = lib.owned or {}
+lib.prefer = lib.prefer or {}
+
+lib.AUTO = "auto" -- the choice that leaves it to the library
+lib.pending = true -- this copy is the one loading: Choices.lua goes on, and clears it
 
 ---Adds a provider, or replaces the one with its id, keeping them in their order.
 ---@param provider LibGoThereProvider
@@ -41,6 +46,61 @@ function lib:RegisterProvider(provider)
         end
     end
     table.insert(providers, at, provider)
+end
+
+---Lets the player choose the provider for one owner. The addon keeps the choice in its own settings.
+---@param owner string the name the addon gives Navigate
+---@param Get fun(): string? the id chosen; nil or "auto" for the best there is. Asked for each time, so a change of profile is followed
+function lib:Prefer(owner, Get)
+    self.prefer[owner] = Get
+end
+
+---The provider chosen for an owner, there or not; nil for none, or an id no provider has.
+---@param owner string?
+---@return LibGoThereProvider?
+local function Chosen(owner)
+    local Get = owner and lib.prefer[owner]
+    ---@type string?
+    local id = Get and Get()
+    if not id or id == lib.AUTO then return nil end
+    for _, provider in ipairs(lib.providers) do
+        if provider.id == id then return provider end
+    end
+    return nil
+end
+
+---The id of the provider chosen for an owner, also while its addon is gone; "auto" for none.
+---@param owner string
+---@return string
+function lib:Preferred(owner)
+    local chosen = Chosen(owner)
+    return chosen and chosen.id or self.AUTO
+end
+
+---The iterator of InTurn: the chosen provider at 0, then the rest by their own place.
+---@param first LibGoThereProvider?
+---@param i integer
+---@return integer?
+---@return LibGoThereProvider
+local function Next(first, i)
+    i = i + 1
+    if i == 0 then
+        if first then return 0, first end
+        i = 1
+    end
+    local providers = lib.providers
+    if first and providers[i] == first then i = i + 1 end
+    return providers[i] and i, providers[i]
+end
+
+---Goes through the providers in the order to ask them for an owner: the player's choice, then the
+---rest, best first.
+---@param owner string?
+---@return fun(first: LibGoThereProvider?, i: integer): integer?, LibGoThereProvider
+---@return LibGoThereProvider?
+---@return integer
+local function InTurn(owner)
+    return Next, Chosen(owner), -1
 end
 
 ---Calls a provider's method in pcall: its first result, or, when it errors, nil, the error going to
@@ -74,8 +134,8 @@ local function Valid(map, x, y)
         and y <= 1
 end
 
----Sends the player to a spot through the best provider that takes it. Returns the provider's id,
----or nil and "invalid" for a bad owner or spot.
+---Sends the player to a spot through the provider they chose for this owner (Prefer), else the best
+---one that takes it. Returns the provider's id, or nil and "invalid" for a bad owner or spot.
 ---@param owner string the calling addon's name; Cancel takes back only its own target
 ---@param map number uiMapID
 ---@param x number 0 to 1
@@ -85,7 +145,7 @@ end
 ---@return string? reason
 function lib:Navigate(owner, map, x, y, label)
     if type(owner) ~= "string" or not owner:find("%S") or not Valid(map, x, y) then return nil, "invalid" end
-    for _, provider in ipairs(self.providers) do
+    for _, provider in InTurn(owner) do
         local handle = Try(provider, "Usable") and Try(provider, "Navigate", owner, map, x, y, label)
         if handle then
             self.owned[owner] = { provider = provider, handle = handle }
@@ -122,12 +182,13 @@ end
 ---@param map number
 ---@param x number
 ---@param y number
+---@param owner string? whose choice of provider is asked first
 ---@return number? seconds
 ---@return string? providerID
-function lib:TravelTime(map, x, y)
+function lib:TravelTime(map, x, y, owner)
     local here, fromX, fromY = Here()
     if not here or not Valid(map, x, y) then return nil end
-    for _, provider in ipairs(self.providers) do
+    for _, provider in InTurn(owner) do
         if provider.TravelTime and Try(provider, "Usable") then
             local seconds = Try(provider, "TravelTime", here, fromX, fromY, map, x, y)
             if type(seconds) == "number" then return seconds, provider.id end
@@ -189,13 +250,14 @@ end
 ---index and the provider that worked it out; nil when no provider has travel times, there is no
 ---route to any, or the player's position is not known.
 ---@param points LibGoTherePoint[]
+---@param owner string? whose choice of provider is asked first
 ---@return number? seconds
 ---@return integer? index
 ---@return string? providerID
-function lib:TravelTimeNearest(points)
+function lib:TravelTimeNearest(points, owner)
     local here, fromX, fromY = Here()
     if type(points) ~= "table" or #points == 0 or not here then return nil end
-    for _, provider in ipairs(self.providers) do
+    for _, provider in InTurn(owner) do
         if (provider.Nearest or provider.TravelTime) and Try(provider, "Usable") then
             local seconds, index = ProviderNearest(provider, here, fromX, fromY, points)
             if seconds then return seconds, index, provider.id end
@@ -249,9 +311,10 @@ end
 ---straight line the one reached first; without travel times, the nearest in that line; else the
 ---first.
 ---@param points LibGoTherePoint[] at least one
+---@param owner string? whose choice of provider is asked for travel times first
 ---@return integer index
 ---@return number? seconds to travel there, when a provider knows
-function lib:Nearest(points)
+function lib:Nearest(points, owner)
     local near = NearestInLine(points)
     local some = points
     if #near > 0 then
@@ -261,7 +324,7 @@ function lib:Nearest(points)
             some[i] = points[index]
         end
     end
-    local seconds, first = self:TravelTimeNearest(some)
+    local seconds, first = self:TravelTimeNearest(some, owner)
     first = first or 1
     return near[first] or first, seconds
 end
@@ -274,7 +337,7 @@ end
 ---@return integer|string|nil indexOrReason
 function lib:NavigateNearest(owner, points)
     if type(points) ~= "table" or #points == 0 then return nil, "invalid" end
-    local index = self:Nearest(points)
+    local index = self:Nearest(points, owner)
     local point = points[index]
     local id, reason = self:Navigate(owner, point[1], point[2], point[3], point[4])
     if not id then return nil, reason end
@@ -284,23 +347,27 @@ end
 ---Every provider the library knows, best first: its id, its addon (none for the game's own),
 ---whether that addon is in the AddOns folder and loaded, whether it can take a target now, and
 ---which one Navigate would use. For an options page, or to tell the player what to install.
+---@param owner string? whose choice of provider counts for the last
 ---@return LibGoThereProviderInfo[]
-function lib:Providers()
+function lib:Providers(owner)
     ---@type LibGoThereProviderInfo[]
     local list = {}
+    local first = Chosen(owner)
+    if first and not Try(first, "Usable") then first = nil end
     local chosen = false
     for i, provider in ipairs(self.providers) do
         local addon = provider.addon
         local usable = Try(provider, "Usable") == true
+        local isChosen = usable and not chosen and (not first or provider == first)
         list[i] = {
             id = provider.id,
             addon = addon,
             installed = not addon or C_AddOns.DoesAddOnExist(addon) == true,
             loaded = not addon or C_AddOns.IsAddOnLoaded(addon) == true,
             usable = usable,
-            chosen = usable and not chosen,
+            chosen = isChosen,
         }
-        chosen = chosen or usable
+        chosen = chosen or isChosen
     end
     return list
 end

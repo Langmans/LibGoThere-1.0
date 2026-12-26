@@ -8,14 +8,44 @@
 ---@field RegisterProvider fun(self: LibGoThere, provider: LibGoThereProvider)
 ---@field Navigate fun(self: LibGoThere, owner: string, map: number, x: number, y: number, label: string?): string?, string?
 ---@field NavigateNearest fun(self: LibGoThere, owner: string, points: LibGoTherePoint[]): string?, integer|string|nil
----@field Nearest fun(self: LibGoThere, points: LibGoTherePoint[]): integer, number?
+---@field Nearest fun(self: LibGoThere, points: LibGoTherePoint[], owner: string?): integer, number?
 ---@field Cancel fun(self: LibGoThere, owner: string): boolean
----@field TravelTime fun(self: LibGoThere, map: number, x: number, y: number): number?, string?
+---@field TravelTime fun(self: LibGoThere, map: number, x: number, y: number, owner: string?): number?, string?
 ---@field ForgetTravelTimes fun(self: LibGoThere)
----@field TravelTimeNearest fun(self: LibGoThere, points: LibGoTherePoint[]): number?, integer?, string?
+---@field TravelTimeNearest fun(self: LibGoThere, points: LibGoTherePoint[], owner: string?): number?, integer?, string?
 ---@field HasTravelTimes fun(self: LibGoThere): boolean
----@field Providers fun(self: LibGoThere): LibGoThereProviderInfo[]
+---@field Providers fun(self: LibGoThere, owner: string?): LibGoThereProviderInfo[]
 ---@field PinLink fun(self: LibGoThere, map: number, x: number, y: number): string
+---@field AUTO string the choice that leaves it to the library
+---@field prefer table<string, fun(): string?> per owner, what says which provider the player chose
+---@field pending boolean? true from this copy's first file to Choices.lua
+---@field Prefer fun(self: LibGoThere, owner: string, Get: fun(): string?)
+---@field Preferred fun(self: LibGoThere, owner: string): string
+---@field Choices fun(self: LibGoThere): table<string, string>, string[], table<string, true>
+---@field Option fun(self: LibGoThere, owner: string, Set: fun(id: string)): LibGoThereOption
+
+---The library's own texts, in one language (Choices.lua).
+---@class LibGoThereWords
+---@field name string
+---@field desc string
+---@field auto string
+---@field waypoint string
+---@field pinlink string
+---@field notInstalled string
+---@field switchedOff string
+---@field notWorking string
+
+---An AceConfig select, for an addon to add an order or a width to.
+---@class LibGoThereOption
+---@field type string
+---@field name string
+---@field desc string
+---@field values fun(): table<string, string>
+---@field sorting fun(): string[]
+---@field get fun(): string
+---@field set fun(info: table, id: string)
+---@field order number?
+---@field width string|number|nil
 
 ---A spot for NavigateNearest: { uiMapID, x, y, label }, x and y 0 to 1.
 ---@class LibGoTherePoint
@@ -40,6 +70,7 @@
 ---@class LibGoThereProvider
 ---@field id string
 ---@field addon string? the addon it needs
+---@field name string? what the player sees it called; else the addon or the id
 ---@field order number lower is tried first
 ---@field Usable fun(self: LibGoThereProvider): boolean
 ---@field Navigate fun(self: LibGoThereProvider, owner: string, map: number, x: number, y: number, label: string?): LibGoThereResult

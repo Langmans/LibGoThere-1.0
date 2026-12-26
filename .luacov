@@ -7,8 +7,10 @@ return {
     -- luacov matches the names without ".lua".
     include = {
         "^%./LibGoThere%-1%.0$",
+        "^%./Choices$",
         "^%./Providers/",
         "^LibGoThere%-1%.0$",
+        "^Choices$",
         "^Providers/",
     },
     exclude = { "Libs/", "tests/" },

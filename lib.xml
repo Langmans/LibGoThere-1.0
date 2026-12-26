@@ -1,7 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-    <!-- What an addon that embeds the library includes: the library, then each provider, best
-         first. LibStub must be loaded before (the addon's own copy, or this one's .toc). -->
+    <!-- What an addon that embeds the library includes: the library, the choices for an options
+         page, then each provider, best first. LibStub must be loaded before (the addon's own copy, or this one's .toc). -->
     <Script file="LibGoThere-1.0.lua"/>
+    <Script file="Choices.lua"/>
     <Script file="Providers\ShortestPathForever.lua"/>
     <Script file="Providers\PathLab.lua"/>
     <Script file="Providers\Polestar.lua"/>

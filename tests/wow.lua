@@ -13,6 +13,8 @@
 ---@field waypointUI boolean|table? Waypoint UI loaded; a table overrides its Navigation API
 ---@field carbonite boolean|table? Carbonite loaded; a table overrides Nx's methods
 ---@field noWaypoint boolean? no C_Map.SetUserWaypoint (an old client)
+---@field interface number? the client's interface number, else 16001 (WoW: Forever)
+---@field locale string? the client's language, else enUS
 ---@field installed string[]? addons in the AddOns folder but not loaded
 
 ---Loads every file of the .toc into the current globals.
@@ -45,6 +47,12 @@ function NewClient(opts)
 
     function GetTime()
         return client.time
+    end
+    function GetBuildInfo()
+        return "1.60.1", "1", "", opts.interface or 16001
+    end
+    function GetLocale()
+        return opts.locale or "enUS"
     end
     function InCombatLockdown()
         return client.inCombat

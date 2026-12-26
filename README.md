@@ -8,7 +8,8 @@
 
 A library that sends the player somewhere through whichever route or waypoint
 addon they have. The calling addon names itself, a map and a spot on it; the
-library hands that to the best provider present.
+library hands that to the best provider present, or to the one the player chose
+in that addon's options.
 
 > [!NOTE]
 > **Inspiration:** several of my addons wanted to send the player somewhere, each with its own
@@ -77,6 +78,35 @@ for _, p in ipairs(GoThere:Providers()) do print(p.id, p.usable, p.chosen) end
 print(GoThere:PinLink(1436, 0.42, 0.61))
 ```
 
+### Let the player choose
+
+Someone with two route addons may want the other one. Your addon keeps that choice in its own
+settings; the library asks for it each time, so a change of profile is followed.
+
+```lua
+-- The provider's id, or nil or "auto" for the best there is.
+GoThere:Prefer("MyAddon", function() return db.profile.route end)
+
+-- The setting as an AceConfig select, with its texts in every language of the game.
+args.route = GoThere:Option("MyAddon", function(id) db.profile.route = id end)
+args.route.order = 5
+
+-- Without AceConfig: the names by id, the ids in order, and the ones that cannot be chosen now.
+local names, order, missing = GoThere:Choices()
+local id = GoThere:Preferred("MyAddon") -- the choice now, "auto" for none
+```
+
+- The addons the player does not have, or has switched off, are in the list too, in grey and at the
+  bottom. They cannot be chosen. Addons that are not made for the client are left out.
+- **A chosen addon that is gone** (removed, switched off, or failing on this target): the best of the
+  others takes the target. The choice stays, and counts again once the addon is back.
+- `Navigate`, `NavigateNearest` and `Cancel` know the choice by their owner. `TravelTime`,
+  `TravelTimeNearest`, `Nearest` and `Providers` take the owner as an optional last argument, to
+  ask the chosen one for its travel times first. One without travel times (PathLab, TomTom) leaves
+  those to the others.
+
+### Who asks
+
 The owner (your addon's name) goes to the provider where it takes one (SPF's
 owner, TomTom's `from`), and lets `Cancel` touch only your own target.
 
@@ -87,7 +117,8 @@ tried first; the built-in ones use 10, 20, 30, 40 and 50), and `Usable` and
 `Navigate` methods; `Cancel`, `TravelTime`, `Nearest` (weigh several spots at
 once: seconds and the index of the one reached first, for a router that plans
 to the nearest of many in one go, as Move Fast does) and `Forget` (drop kept
-travel times) are optional. `Navigate` returns
+travel times) are optional, and so is a `name` for the list the player chooses
+from (else its `addon`). `Navigate` returns
 a handle (anything but nil or false) that `Cancel` gets back.
 
 ```lua

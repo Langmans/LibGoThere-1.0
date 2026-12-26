@@ -46,9 +46,9 @@
   <!-- The library -->
   <rect class="lib" x="320" y="56" width="200" height="96" rx="6"/>
   <text class="name" x="334" y="78">LibGoThere-1.0</text>
-  <text class="text" x="334" y="100">Tries each provider, best first,</text>
-  <text class="text" x="334" y="116">every call in a pcall: one that</text>
-  <text class="text" x="334" y="132">breaks only falls back.</text>
+  <text class="text" x="334" y="100">The player's choice first, then</text>
+  <text class="text" x="334" y="116">the best of the rest. One that is</text>
+  <text class="text" x="334" y="132">gone or breaks is passed over.</text>
 
   <!-- The providers in order: a row each; the chosen one gets the spot -->
   <path class="flow" d="M420 152 L420 176"/>

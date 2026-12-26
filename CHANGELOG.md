@@ -20,5 +20,9 @@
   by it. MINOR 3.
 - PathLab provider (Forever): its route through PathlabAPI, after Shortest Path
   Forever; travel times still come from the others. MINOR 4.
+- Prefer, Preferred, Choices and Option: the player chooses the provider in the
+  options of the addon that embeds the library. Addons they do not have are in
+  the list in grey; when the chosen one is gone, the best of the others takes
+  over. MINOR 5.
 - Where the client can open no map pin link (Classic Era), the last resort
   writes the zone and coordinates as text.
