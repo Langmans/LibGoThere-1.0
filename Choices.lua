@@ -211,3 +211,23 @@ function lib:Option(owner, Set)
         end,
     }
 end
+
+--@debug@
+-- Only in a copy straight from the repository: at login a chat line for each addon that is loaded
+-- while MADE_FOR_CLIENT says there is none for this client, so the list can be brought up to date.
+-- English only. The frame is kept, so a newer copy of the library takes over an older one's.
+lib.devFrame = lib.devFrame or CreateFrame("Frame")
+lib.devFrame:RegisterEvent("PLAYER_LOGIN")
+lib.devFrame:SetScript("OnEvent", function()
+    for _, info in ipairs(lib:Providers()) do
+        if info.loaded and MADE_FOR_CLIENT[info.id] == false then
+            DEFAULT_CHAT_FRAME:AddMessage(
+                ("|cffff8800LibGoThere (dev):|r %s is loaded on interface %d, but Choices.lua says it is not made for this client. Update MADE_FOR_CLIENT and the README."):format(
+                    NAMES[info.id],
+                    interface
+                )
+            )
+        end
+    end
+end)
+--@end-debug@

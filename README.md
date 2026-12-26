@@ -164,7 +164,10 @@ the library pins a commit.
 The same setup as [Huntsworn](https://github.com/Langmans/Huntsworn): busted and
 luacov on Lua 5.1, StyLua, WoW Lua LS, all through `tests/check.lua`
 (`tests\setup-lua.ps1` builds the tools on Windows). Line and type coverage are
-held at 100%. `tests/wow.lua` simulates the client and each provider addon,
+held at 100%. A copy straight from the repository says in chat at login when a
+provider's addon is loaded on a client `Choices.lua` says it is not made for; the
+packager takes that out (`@debug@`), also where an addon embeds the library.
+`tests/wow.lua` simulates the client and each provider addon,
 recording every call a provider receives.
 
 ## License

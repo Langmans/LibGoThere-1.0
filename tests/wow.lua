@@ -36,6 +36,19 @@ function NewClient(opts)
         client.calls[#client.calls + 1] = { name, ... }
     end
 
+    client.frames = {}
+    function CreateFrame()
+        local frame = { events = {}, scripts = {} }
+        function frame:RegisterEvent(event)
+            self.events[event] = true
+        end
+        function frame:SetScript(script, handler)
+            self.scripts[script] = handler
+        end
+        client.frames[#client.frames + 1] = frame
+        return frame
+    end
+
     ---The recorded calls with this name, each as its argument list.
     function client:called(name)
         local found = {}
@@ -357,6 +370,13 @@ function NewClient(opts)
     function client:loadAgain()
         LoadToc()
         return LibStub("LibGoThere-1.0")
+    end
+
+    ---Fires an event at the frames registered for it.
+    function client:fire(event)
+        for _, frame in ipairs(self.frames) do
+            if frame.events[event] then frame.scripts.OnEvent(frame, event) end
+        end
     end
 
     ---Whether a printed line contains text.

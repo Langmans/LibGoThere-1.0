@@ -19,6 +19,7 @@
 ---@field AUTO string the choice that leaves it to the library
 ---@field prefer table<string, fun(): string?> per owner, what says which provider the player chose
 ---@field pending boolean? true from this copy's first file to Choices.lua
+---@field devFrame Frame? the development notice's (Choices.lua), not in releases
 ---@field Prefer fun(self: LibGoThere, owner: string, Get: fun(): string?)
 ---@field Preferred fun(self: LibGoThere, owner: string): string
 ---@field Choices fun(self: LibGoThere): table<string, string>, string[], table<string, true>
