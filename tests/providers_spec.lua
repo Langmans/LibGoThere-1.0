@@ -67,7 +67,7 @@ describe("Providers", function()
         it("is skipped with too old an API, or one without SetGoal", function()
             local client = NewClient({ pathlab = { version = 2 }, tomTom = true })
             assert.are.equal("tomtom", client.lib:Navigate("Kennel", WESTFALL, 0.4, 0.6))
-            PathlabAPI = { version = 3 }
+            _G.PathlabAPI = { version = 3 }
             assert.are.equal("tomtom", client.lib:Navigate("Kennel", WESTFALL, 0.4, 0.6))
         end)
     end)
@@ -104,7 +104,7 @@ describe("Providers", function()
         it("is skipped without its Nav API, or with too old a one", function()
             local client = NewClient({ polestar = { version = 0 }, tomTom = true })
             assert.are.equal("tomtom", client.lib:Navigate("Kennel", WESTFALL, 0.4, 0.6))
-            Polestar = {}
+            _G.Polestar = {}
             assert.are.equal("tomtom", client.lib:Navigate("Kennel", WESTFALL, 0.4, 0.6))
         end)
     end)
