@@ -136,7 +136,8 @@ local interface = select(4, GetBuildInfo())
 local onForever = interface >= 16000 and interface < 17000
 local onRetail = interface >= 100000
 
--- The addons that are not made for every client: whether there is one for this client.
+-- The addons that are not made for every client: whether there is one for this client. One that is
+-- loaded is in the list whatever this says, as its author may have added the client since.
 ---@type table<string, boolean>
 local MADE_FOR_CLIENT = {
     spf = onForever,
@@ -170,7 +171,7 @@ function lib:Choices()
         if info.usable then
             names[id] = name
             order[#order + 1] = id
-        elseif info.addon and MADE_FOR_CLIENT[id] ~= false then
+        elseif info.addon and (info.loaded or MADE_FOR_CLIENT[id] ~= false) then
             names[id] = Greyed(info, name)
             last[#last + 1] = id
             missing[id] = true

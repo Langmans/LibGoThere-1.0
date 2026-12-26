@@ -97,7 +97,8 @@ local id = GoThere:Preferred("MyAddon") -- the choice now, "auto" for none
 ```
 
 - The addons the player does not have, or has switched off, are in the list too, in grey and at the
-  bottom. They cannot be chosen. Addons that are not made for the client are left out.
+  bottom. They cannot be chosen. Addons that are not made for the client are left out,
+  unless one is loaded after all.
 - **A chosen addon that is gone** (removed, switched off, or failing on this target): the best of the
   others takes the target. The choice stays, and counts again once the addon is back.
 - `Navigate`, `NavigateNearest` and `Cancel` know the choice by their owner. `TravelTime`,

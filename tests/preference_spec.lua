@@ -127,7 +127,10 @@ describe("a preferred provider", function()
             assert.are.same({ "auto", "waypoint", "pinlink", "waypointui", "carbonite", "tomtom" }, order, "retail")
             New({ interface = 11509, pathlab = true })
             local names = lib:Choices()
-            assert.are.equal("PathLab", names.pathlab, "one that is there after all")
+            assert.are.equal("PathLab", names.pathlab, "one that is loaded after all")
+            _G.PathlabAPI = nil
+            names = lib:Choices()
+            assert.are.equal("|cff808080PathLab (not working)|r", names.pathlab, "loaded, but it does not answer")
         end)
 
         it("say of an addon that is loaded but does not answer that it is not working", function()
